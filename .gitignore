@@ -1,0 +1,10 @@
+node_modules/ 
+.next/ 
+.env.local 
+.env 
+*.log 
+dist/ 
+build/ 
+prisma/dev.db
+public/geojson/
+*.tsbuildinfo

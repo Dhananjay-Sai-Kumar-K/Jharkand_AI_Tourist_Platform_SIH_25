@@ -1,0 +1,137 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model User {
+  id          String      @id @default(cuid())
+  email       String      @unique
+  name        String?
+  role        String      @default("TOURIST")
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+  artisan     Artisan?
+  guide       Guide?
+  itineraries Itinerary[]
+  feedback    Feedback[]
+}
+
+model Destination {
+  id             String          @id @default(cuid())
+  name           String
+  category       String
+  description    String?
+  fee            String?
+  latitude       Float
+  longitude      Float
+  city           String
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  itineraryItems ItineraryItem[]
+}
+
+model Artisan {
+  id         String    @id @default(cuid())
+  userId     String?   @unique
+  user       User?     @relation(fields: [userId], references: [id])
+  name       String?   // Added for consistency with simple API
+  community  String?
+  village    String?   // Added
+  craft      String
+  location   String?
+  bio        String?   // Added
+  story      String?
+  contact    String?   // Added
+  experience Int?      @default(0)
+  rating     Float     @default(0.0)
+  verified   Boolean   @default(false)
+  products   Product[]
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime? @updatedAt
+}
+
+model Product {
+  id          String  @id @default(cuid())
+  artisanId   String
+  artisan     Artisan @relation(fields: [artisanId], references: [id])
+  name        String
+  price       Float
+  description String?
+  category    String
+  imageUrl    String?
+}
+
+model Guide {
+  id          String    @id @default(cuid())
+  userId      String?   @unique
+  user        User?     @relation(fields: [userId], references: [id])
+  name        String?   // Added
+  community   String?
+  location    String?
+  languages   String?
+  specialties String?   // Plural in some contexts
+  specialty   String?   // Singular in others
+  experience  Int?      @default(0)
+  rating      Float     @default(0.0)
+  verified    Boolean   @default(false)
+  bio         String?
+  philosophy  String?   // Added
+  contact     String?   // Added
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime? @updatedAt
+}
+
+model Itinerary {
+  id        String          @id @default(cuid())
+  userId    String
+  user      User            @relation(fields: [userId], references: [id])
+  title     String
+  duration  String
+  budget    Float
+  createdAt DateTime        @default(now())
+  items     ItineraryItem[]
+}
+
+model ItineraryItem {
+  id            String      @id @default(cuid())
+  itineraryId   String
+  itinerary     Itinerary   @relation(fields: [itineraryId], references: [id])
+  destinationId String
+  destination   Destination @relation(fields: [destinationId], references: [id])
+  day           Int
+  visitTime     String?
+}
+
+model Feedback {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  content   String
+  sentiment String?
+  score     Float?
+  createdAt DateTime @default(now())
+}
+
+model SavedTrip {
+  id        String   @id @default(cuid())
+  shareId   String   @unique @default(uuid())
+  title     String
+  data      String   // JSON string of the complete itinerary
+  summary   String?
+  createdAt DateTime @default(now())
+}
+
+model BlockchainRecord {
+  id              String   @id @default(cuid())
+  entityId        String   // ID of the Artisan or Guide
+  entityType      String   // "ARTISAN" or "GUIDE"
+  certificateType String   // "LOCAL_HERITAGE" or "GUIDE_REGISTRY"
+  txHash          String   @unique
+  blockNumber     Int
+  metadata        String?  // JSON string of certificate details
+  issuedAt        DateTime @default(now())
+}
